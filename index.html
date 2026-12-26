@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;--mint:#4df0b4;--dark:#132a2b;--soft:#eff4f1;--grey:#76898a}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--dark);color:var(--soft);font:400 16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--dark);color:var(--soft);font:400 16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;background-size:cover;background-position:center;user-select:none;-webkit-user-select:none}
 button,.b{font:600 16px/1.2 Archivo,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:10px;cursor:pointer;background:var(--mint);color:var(--dark);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button:hover,.b:hover{background:#8ff7d0}.q{background:#0d1f20;color:var(--soft)}.q:hover{background:#28494a}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
@@ -77,20 +77,27 @@ const isles=[
 {id:'contact',x:0,z:50,r:12,a:'The',b:'Post office',c:SOFT,bg:DARK,tip:'Send me a letter'}];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 $('#rs').innerHTML='<h2 id="rh">Chintan Bhadaraka</h2><p>Full-stack developer in Ahmedabad. Laravel and PHP at the core, Next.js and React on top, Android when it needs to fit in a pocket. Open to freelance.</p><div class="row"><a class="b" href="https://chintan-bhadaraka.vercel.app/resume.pdf" target="_blank" rel="noopener">Open resume</a><button class="q" data-close>Close</button></div><h2>Projects</h2>'+projects.map(p=>`<h3>${p.n}</h3><p>${esc(p.d)}</p><p>${p.k}. ${p.t}.${p.u?` <a href="${p.u}" target="_blank" rel="noopener">View code</a>`:''}</p>`).join('')+'<h2>Experience</h2>'+jobs.map(p=>`<h3>${p.n}, ${p.k}</h3><p>${esc(p.d)}</p>`).join('')+'<h2>Tools</h2><p>'+skills.flat().join(', ')+'</p>';
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=()=>innerWidth<=760;
+let soft=1,fn=0,ft=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=()=>innerWidth<=760;
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#txt').onclick=()=>$('#reader').showModal();
 const buttons=l=>{$('#act').innerHTML='';l.forEach(([t,f,q])=>{const e=document.createElement(typeof f==='string'?'a':'button');e.textContent=t;e.className=q?'b q':'b';if(typeof f==='string'){e.href=f;e.target='_blank';e.rel='noopener'}else e.onclick=ev=>{ev.stopPropagation();f()};$('#act').append(e)})};
 
-let gl;try{gl=new THREE.WebGLRenderer({canvas:$('#v'),antialias:true})}catch(e){}
-if(!gl){$('#intro p').textContent="Your browser can't show the 3D world, so here is the text version.";$('#go').textContent='Read my portfolio';$('#go').onclick=()=>$('#reader').showModal()}else world();
+let gl;for(const antialias of [true,false])if(!gl)try{gl=new THREE.WebGLRenderer({canvas:$('#v'),antialias})}catch(e){}
+const plain=()=>{
+const base=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
+$('#v').hidden=true;document.body.classList.add('still');document.body.style.backgroundImage=`url(${base}hero-${phone()?'phone':'desktop'}.jpg)`;
+['#map','#act','#title','#tip'].forEach(q=>{const e=$(q);if(e)e.hidden=true});$('#intro').hidden=false;
+$('#intro p').textContent='3D is switched off in this browser. Try restarting it, or read my portfolio as text.';
+$('#go').textContent='Read my portfolio';$('#go').onclick=()=>$('#reader').showModal();
+if(!$('#again')){const b=document.createElement('button');b.id='again';b.className='b q';b.textContent='Try 3D again';b.onclick=()=>location.reload();$('#go').after(b)}};
+if(!gl)plain();else{$('#v').addEventListener('webglcontextlost',e=>{e.preventDefault();plain()});world()}
 
 function world(){
 const T=THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),lin=c=>new T.Color(c).convertSRGBToLinear(),raw=c=>new T.Color(c);
 gl.outputEncoding=T.sRGBEncoding;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene();sc.background=raw(DARK);sc.fog=new T.Fog(raw(DARK),46,112);const cam=new T.PerspectiveCamera(40,1,.2,260);
 sc.add(new T.HemisphereLight(lin('#f2fffa'),lin('#3f6362'),.62));
-const sun=new T.DirectionalLight(lin('#ffffff'),.78);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:90});sc.add(sun,sun.target);
+const sun=new T.DirectionalLight(lin('#ffffff'),.78);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:90});sc.add(sun,sun.target);
 // X-ray: a liquid blob that follows the cursor
 const N=8,X={uP:{value:Array.from({length:N},()=>V(-999,-999,0))},uD:{value:raw('#0d1f20')},uM:{value:raw(MINT)},uT:{value:0}};
 const blob=`uniform vec3 uP[${N}];uniform float uT;float xr(){float m=0.;for(int i=0;i<${N};i++){vec2 d=gl_FragCoord.xy-uP[i].xy;d+=vec2(sin(d.y*.045+uT*1.7),cos(d.x*.04+uT*1.3))*uP[i].z*.2;m+=uP[i].z*uP[i].z/(dot(d,d)+1.);}return m;}\n`;
@@ -194,7 +201,7 @@ v.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,m:0};v.se
 v.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=1;if(down&&on){const d=e.clientX-down.x;if(Math.hypot(d,e.clientY-down.y)>7)down.m=1;if(down.m&&!focus)yaw=Math.max(-1.1,Math.min(1.1,down.yaw-d*.005))}else if(on&&e.pointerType==='mouse')v.style.cursor=cast(e)?'pointer':'crosshair'});
 v.addEventListener('pointerleave',()=>mouse.on=0);
 v.addEventListener('pointerup',e=>{const d=down;down=null;if(e.pointerType!=='mouse')mouse.on=0;if(!d||d.m||!on)return;const h=cast(e);if(h)return h.object.userData.act();if(focus)return close();const p=V();if(ray.ray.intersectPlane(ground,p)){clampWalk(p);route=pathTo(p);then=null;stuck=0}});
-function size(){W=innerWidth;H=innerHeight;gl.setPixelRatio(Math.min(devicePixelRatio,phone()?1.5:1.75));gl.setSize(W,H,false);cam.aspect=W/H;cam.fov=phone()?50:40;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+function size(){W=innerWidth;H=innerHeight;gl.setPixelRatio(Math.min(devicePixelRatio,1.25*soft));gl.setSize(W,H,false);cam.aspect=W/H;cam.fov=phone()?50:40;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const cp=V(0,9,30),cl=V(0,3,-6),want=V(),look=V(),bgs=isles.map(o=>raw(o.bg)),tr=X.uP.value,tmp=V(),mm=lin(MINT),ms=lin(SOFT);let first=true;
 
 function step(dt,s){
@@ -211,7 +218,7 @@ function step(dt,s){
  if(sp>9&&Math.random()<dt*22)puff(tmp.set(pos.x-vel.x*.07,.25,pos.z-vel.z*.07),near&&near.c===DEEP?GREY:SOFT,V(-vel.x*.1,1.4,-vel.z*.1),.5,.26);
  car.position.set(pos.x,hop,pos.z);car.rotation.y=face;bod.rotation.x=sp*.011;bod.position.y=calm?0:Math.abs(Math.sin(s*9))*Math.min(1,sp/12)*.16;bod.scale.y=1+Math.max(-.12,Math.min(.14,vh*.012));
 }
-function frame(ms0){requestAnimationFrame(frame);if(document.hidden){last=ms0;return}let dt=Math.min(.1,Math.max(.001,(ms0-last)/1000));last=ms0;const s=ms0/1000,amb=calm?0:s;
+function frame(ms0){if(document.body.classList.contains('still'))return;requestAnimationFrame(frame);if(document.hidden){last=ms0;return}if(ms0-last<200&&soft>.5&&++fn>20){ft+=ms0-last;if(fn>=100){if(ft/80>28){soft-=.25;size()}fn=ft=0}}let dt=Math.min(.1,Math.max(.001,(ms0-last)/1000));last=ms0;const s=ms0/1000,amb=calm?0:s;
  for(let n=Math.ceil(dt/.025),i=0;i<n;i++)step(dt/n,s);
  const o=closest(pos),inside=Math.hypot(pos.x-o.x,pos.z-o.z)<o.r;if(on&&inside&&o!==near)enter(o);if(sayT>0&&(sayT-=dt)<=0)$('#tip').hidden=true;
  // offers
